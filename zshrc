@@ -4,7 +4,7 @@ ZSH=$HOME/.oh-my-zsh
 ZSH_THEME="robbyrussell"
 
 # Useful oh-my-zsh plugins for Le Wagon bootcamps
-plugins=(git gitfast last-working-dir common-aliases sublime zsh-syntax-highlighting history-substring-search pyenv)
+plugins=(git gitfast last-working-dir common-aliases sublime history-substring-search pyenv zsh-syntax-highlighting)
 
 # (macOS-only) Prevent Homebrew from reporting - https://github.com/Homebrew/brew/blob/master/docs/Analytics.md
 export HOMEBREW_NO_ANALYTICS=1
@@ -64,3 +64,89 @@ export BUNDLER_EDITOR="subl $@ >/dev/null 2>&1 -a"
 export BUNDLER_EDITOR="subl $@ >/dev/null 2>&1 -a"
 export BUNDLER_EDITOR="'/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl' -a"
 export BUNDLER_EDITOR="'/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl' -a"
+
+# Open Hetzner server in vs code
+alias codeh1='code --folder-uri vscode-remote://ssh-remote+hetzner1/'
+alias codeh2='code --folder-uri vscode-remote://ssh-remote+hetzner2/'
+alias codeh3='code --folder-uri vscode-remote://ssh-remote+hetzner3/'
+alias codeh4='code --folder-uri vscode-remote://ssh-remote+hetzner4/'
+
+# Open Hetzner server with ssh
+
+alias openh1='ssh root@128.140.67.105'
+alias openh2='ssh root@159.69.193.115'
+alias openh3='ssh root@46.224.93.124'
+alias openh4='ssh joni@46.225.229.174'
+
+# Open xcode with shortcut
+alias xcode='open -a Xcode'
+
+##############################################
+#  Rails helpers for the “h1” and “h2” hosts #
+##############################################
+
+# === Rails Console ===
+openh1rc() {   # ssh → console on the h1 host
+  local param="$1"
+  if [[ -z $param ]]; then
+    echo "Usage: openh1rc <param>"; return 1
+  fi
+  openh1 -t "
+    CID=\$(docker ps --format '{{.ID}} {{.Image}}' \
+           | awk '\$2 ~ \"^j0ni1/${param}(:|$)\" {print \$1; exit}')
+    if [[ -z \$CID ]]; then
+      echo \"No running container whose image starts with j0ni1/${param}\"; exit 1
+    fi
+    docker exec -it \"\$CID\" bin/rails c
+  "
+}
+
+openh2rc() {   # ssh → console on the h2 host
+  local param="$1"
+  if [[ -z $param ]]; then
+    echo "Usage: openh2rc <param>"; return 1
+  fi
+  openh2 -t "
+    CID=\$(docker ps --format '{{.ID}} {{.Image}}' \
+           | awk '\$2 ~ \"^j0ni1/${param}(:|$)\" {print \$1; exit}')
+    if [[ -z \$CID ]]; then
+      echo \"No running container whose image starts with j0ni1/${param}\"; exit 1
+    fi
+    docker exec -it \"\$CID\" bin/rails c
+  "
+}
+
+# === Rails DB Migrate ===
+openh1rm() {   # ssh → db:migrate on the h1 host
+  local param="$1"
+  if [[ -z $param ]]; then
+    echo "Usage: openh1rm <param>"; return 1
+  fi
+  openh1 -t "
+    CID=\$(docker ps --format '{{.ID}} {{.Image}}' \
+           | awk '\$2 ~ \"^j0ni1/${param}(:|$)\" {print \$1; exit}')
+    if [[ -z \$CID ]]; then
+      echo \"No running container whose image starts with j0ni1/${param}\"; exit 1
+    fi
+    docker exec -it \"\$CID\" bin/rails db:migrate
+  "
+}
+
+openh2rm() {   # ssh → db:migrate on the h2 host
+  local param="$1"
+  if [[ -z $param ]]; then
+    echo "Usage: openh2rm <param>"; return 1
+  fi
+  openh2 -t "
+    CID=\$(docker ps --format '{{.ID}} {{.Image}}' \
+           | awk '\$2 ~ \"^j0ni1/${param}(:|$)\" {print \$1; exit}')
+    if [[ -z \$CID ]]; then
+      echo \"No running container whose image starts with j0ni1/${param}\"; exit 1
+    fi
+    docker exec -it \"\$CID\" bin/rails db:migrate
+  "
+}
+
+export PATH="$HOME/.local/bin:$PATH"
+# Secrets live outside the repo
+[ -f ~/.secrets.zsh ] && source ~/.secrets.zsh

@@ -11,7 +11,7 @@
 
 [core]
   pager = less -FRSX
-	editor = '/Applications/Sublime Text.app/Contents/SharedSupport/bin/subl' -n -w
+	editor = code --wait
 
 [alias]
   co = checkout
@@ -52,3 +52,5 @@
 [user]
 	email = jjjscf@gmail.com
 	name = Jonathan Jacob
+[credential "https://git.heroku.com"]
+	helper = !heroku git:credentials
